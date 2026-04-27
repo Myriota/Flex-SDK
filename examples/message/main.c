@@ -17,9 +17,9 @@
 // The "FLEX_MessageSchedule" function pushes each message to the queue.
 // The message will be transmitted when a satellite is overhead.
 // The satellite passes can be checked from Access Times in Device Manager.
-// The return value of "FLEX_MessageSchedule" indicates the load of the queue.
-// A return value greater than one indicates that the queue is overloaded and
-// that messages may begin to be dropped.
+// The return value of FLEX_MessageSchedule represents the unique ID of the
+// successfully scheduled message. A negative return value (< 0) indicates a
+// failure to schedule the message.
 //! [CODE]
 
 #include <stdio.h>
@@ -36,6 +36,50 @@ typedef struct {
   // ADD YOUR PARAMETERS HERE
 } __attribute__((packed)) message;
 
+static const char* StatusString(const FLEX_MessageTransmitStatus status) {
+  switch (status) {
+    case FLEX_MSG_TRANSMIT_PENDING:
+      return "PENDING";
+    case FLEX_MSG_TRANSMIT_ONGOING:
+      return "ONGOING";
+    case FLEX_MSG_TRANSMIT_COMPLETE:
+      return "COMPLETE";
+    case FLEX_MSG_TRANSMIT_EXPIRED:
+      return "EXPIRED";
+  }
+  return "UNKNOWN";
+}
+
+static void PrintMessageQueueInfo(void) {
+  const int queue_size = FLEX_MessageSlotsMax();
+  FLEX_MessageStatus message_status[queue_size];
+
+  const int messages = FLEX_MessageQueueStatus(message_status, queue_size);
+
+  printf("\n==== Message Queue Info ====\n");
+  printf("Slots Free: %d / %d\n", FLEX_MessageSlotsFree(), queue_size);
+  printf("Bytes Free: %d\n\n", (int)FLEX_MessageBytesFree());
+
+  if (messages < 0) {
+    printf("Error: Failed to retrieve queue status (%d)\n\n", messages);
+    return;
+  }
+
+  if (messages == 0) {
+    printf("Message queue is empty!\n\n");
+    return;
+  }
+
+  printf(" %-10s | %-15s \n", "Message ID", "Transmit Status");
+  printf("-----------------------------\n");
+
+  for (int i = 0; i < messages; i++) {
+    printf(" %-10u | %-15s \n", message_status[i].id, StatusString(message_status[i].status));
+  }
+
+  printf("=============================\n\n");
+}
+
 static time_t SendMessage(void) {
   static uint16_t sequence_number = 0;
   message message;
@@ -44,10 +88,28 @@ static time_t SendMessage(void) {
   message.time = FLEX_TimeGet();
   // POPULATE YOUR DATA HERE
 
-  // Schedule messages for satellite transmission
-  FLEX_MessageSchedule((void *)&message, sizeof(message));
-  printf("Scheduled message: %u %lu\n", message.sequence_number, message.time);
+  if (FLEX_MessageSlotsFree() == 0) {
+    printf("WARNING: no free message slots available! skipping message\n");
+    goto next_schedule;
+  }
 
+  if (FLEX_MessageBytesFree() < sizeof(message)) {
+    printf("WARNING: not enough free bytes for a %d-byte message! skipping message\n",
+      sizeof(message));
+    goto next_schedule;
+  }
+
+  // Schedule messages for satellite transmission
+  const int message_id = FLEX_MessageSchedule((void*)&message, sizeof(message));
+  if (message_id < 0) {
+    printf("ERROR: Failed to schedule message\n");
+  } else {
+    printf("Scheduled message (ID %d) : %u %lu\n", message_id, message.sequence_number,
+      message.time);
+  }
+
+next_schedule:
+  PrintMessageQueueInfo();
   return (FLEX_TimeGet() + 24 * 3600 / MESSAGES_PER_DAY);
 }
 

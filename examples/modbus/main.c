@@ -151,14 +151,18 @@ static time_t send_message(void) {
   message.humidity = humidity;
 
   // Schedule messages for satellite transmission
-  FLEX_MessageSchedule((const uint8_t *const)&message, sizeof(message));
-  printf("Scheduled message: \n");
-  printf("  sequence_number: %u\n", message.sequence_number);
-  printf("  time: %lu\n", message.time);
-  printf("  latitude: %ld\n", message.latitude);
-  printf("  longitude: %ld\n", message.longitude);
-  printf("  temperature: %d\n", message.temperature);
-  printf("  humidity: %d\n", message.humidity);
+  const int message_id = FLEX_MessageSchedule((const uint8_t *const)&message, sizeof(message));
+  if (message_id < 0) {
+    printf("Failed to schedule message\n");
+  } else {
+    printf("Scheduled message: \n");
+    printf("  sequence_number: %u\n", message.sequence_number);
+    printf("  time: %lu\n", message.time);
+    printf("  latitude: %ld\n", message.latitude);
+    printf("  longitude: %ld\n", message.longitude);
+    printf("  temperature: %d\n", message.temperature);
+    printf("  humidity: %d\n", message.humidity);
+  }
 
   return (FLEX_TimeGet() + 24 * 3600 / MESSAGES_PER_DAY);
 }

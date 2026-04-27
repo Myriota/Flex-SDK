@@ -13,10 +13,16 @@
 // limitations under the License.
 
 #include "flex.h"
+#include "flex_rssi.h"
 
+static const bool flex_option_rssi_calc_support = @rssi_calc_support@;
 static const bool flex_option_skip_gnss = @skip_gnss@;
 static const bool flex_option_disable_ble_adv = @disable_ble_adv@;
 static const char *flex_sdk_version = "@flex_sdk_version@";
+
+bool FLEX_RSSICalcSupport(void) {
+  return flex_option_rssi_calc_support;
+}
 
 bool FLEX_GNSSSkipped(void) {
   return flex_option_skip_gnss;

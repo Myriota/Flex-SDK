@@ -135,10 +135,13 @@ static time_t ReadHumidity() {
   message.humidity = (humidityMsb << 8) | humidityLsb;
   message.time = FLEX_TimeGet();
 
-  FLEX_MessageSchedule((void *)&message, sizeof(message));
-  printf("Scheduled message: Uncompensated Humidity: %u  Time: %lu Seq Num: %u\n",
-    message.humidity / 1024, message.time, message.sequence_number);
-
+  const int message_id = FLEX_MessageSchedule((void *)&message, sizeof(message));
+  if (message_id < 0) {
+    printf("Failed to schedule message\n");
+  } else {
+    printf("Scheduled message: Uncompensated Humidity: %u  Time: %lu Seq Num: %u\n",
+      message.humidity / 1024, message.time, message.sequence_number);
+  }
   return (FLEX_TimeGet() + 24 * 3600 / MESSAGES_PER_DAY);
 }
 

@@ -1,7 +1,7 @@
 project(
   'flex_sdk',
   'c',
-  version: '2.5.1',
+  version: '2.6.0',
   meson_version: '>=0.61.2',
   default_options: [
     'c_std=gnu99',
@@ -62,11 +62,11 @@ else
   )
 
   # Post process the ELF into Myriota desired bin format
-  user_application_bin = custom_target('user_application.bin',
+  user_application_bin = custom_target('user_application_binaries',
       output: [
-        'user_application_raw.bin',
-        'user_application.nonetwork.bin',
-        'user_application.bin',
+        'user_application_INTERNAL_RAW',
+        'user_application.no_network_info.bin',
+        'user_application.with_network_info.bin',
       ],
       input: user_application_elf,
       build_by_default: true,

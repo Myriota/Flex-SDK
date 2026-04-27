@@ -6,3 +6,7 @@ option('disable_ble_adv', type : 'boolean', value : false,
         description: 'Disable BLE advertising when running this user application',
         yield: true
 )
+option('rssi_calc_support', type : 'boolean', value : false,
+        description: 'Enable  support for calling `FLEX_RSSIAvgCalcRun` function. NOTE: This will disable BLE adv on start up.',
+        yield: true
+)

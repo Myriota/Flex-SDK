@@ -12,6 +12,7 @@ examples = [
   { 'name': 'message', 'dir': 'message', 'option': [], 'deps': []},
   { 'name': 'i2c_bme280', 'dir': 'i2c_bme280', 'option': [], 'deps': []},
   { 'name': 'pulse_counter', 'dir': 'pulse_counter', 'option': [], 'deps': []},
+  { 'name': 'rf_test', 'dir': 'rf_test', 'option': [], 'deps': []},
   { 'name': 'rs232', 'dir': 'rs485_rs232', 'option': ['-DSERIAL_INTERFACE=@0@'.format(0)], 'deps': []},
   { 'name': 'rs485', 'dir': 'rs485_rs232', 'option': ['-DSERIAL_INTERFACE=@0@'.format(1)], 'deps': []},
   { 'name': 'modbus', 'dir': 'modbus', 'option': [], 'deps': [ modbus_dep ]}
@@ -32,11 +33,11 @@ foreach example: examples
         dependencies: [ libflex_dep, ] + example['deps'],
     )
 
-    example_bin = custom_target('@0@.bin'.format(example['name']),
+    example_bin = custom_target('@0@_binaries'.format(example['name']),
         output: [
-          '@0@_raw.bin'.format(example['name']),
-          '@0@.nonetwork.bin'.format(example['name']),
-          '@0@.bin'.format(example['name']),
+          '@0@_INTERNAL_RAW'.format(example['name']),
+          '@0@.no_network_info.bin'.format(example['name']),
+          '@0@.with_network_info.bin'.format(example['name']),
         ],
         input: example_elf,
         build_by_default: true,

@@ -1,7 +1,6 @@
 /// \file flex.h FlexSense Board specific definition
 // Copyright (c) 2024, Myriota Pty Ltd, All Rights Reserved
 // SPDX-License-Identifier: BSD-3-Clause-Attribution
-//
 // This file is licensed under the BSD with attribution  (the "License"); you
 // may not use these files except in compliance with the License.
 //
@@ -239,6 +238,8 @@ typedef enum {
 
 /// Enable/Disable an External Digital IO with wakeup capability for the next wakeup.
 /// This wakes up on a falling edge of the External Digital IO.
+/// Note: Currently only one Digital IO can be used to wakeup the device at any given time.
+/// Adding a second would result in the first being overwritten.
 /// \param[in] PinNum the external Digital I/O pin number.
 /// \param[in] Action Enable/Disable wakeup for the selected Digital I/O pin.
 /// \return FLEX_SUCCESS (0) if succeeded and < 0 if failed.
@@ -513,12 +514,26 @@ time_t FLEX_TimeGet(void);
 /// @brief Build and schedule messages for satellite transmission
 ///@{
 
+/// Message transmission status
+typedef enum {
+  FLEX_MSG_TRANSMIT_PENDING,   ///< Message not yet transmitted
+  FLEX_MSG_TRANSMIT_ONGOING,   ///< Message is currently being transmitted
+  FLEX_MSG_TRANSMIT_COMPLETE,  ///< Message fully transmitted
+  FLEX_MSG_TRANSMIT_EXPIRED,   ///< Message expired before completion
+} FLEX_MessageTransmitStatus;
+
+/// Status information for a message in the uplink queue
+typedef struct {
+  uint16_t id;                        ///< id returned by FLEX_MessageSchedule API
+  FLEX_MessageTransmitStatus status;  ///< status of the message
+} FLEX_MessageStatus;
+
 /// Calling ScheduleMessage when the number of slots returned by
-/// \p MessageSlotsFree is 0 and replaces an existing message in the queue. This may
+/// \p MessageSlotsFree is 0 will replace an existing message in the queue. This may
 /// result in dropped messages.
 /// \param[in] Message pointer to the message to be scheduled.
 /// \param[in] MessageSize length of the message.
-/// \return FLEX_SUCCESS (0) if succeeded and < 0 if failed.
+/// \return the message ID on success and < 0 if failed.
 int FLEX_MessageSchedule(const uint8_t *const Message, const size_t MessageSize);
 /// Returns the number of available slots in the internal message queue,
 /// that is, the number of messages that can be scheduled with \p FLEX_MessageSchedule
@@ -532,6 +547,22 @@ size_t FLEX_MessageBytesFree(void);
 void FLEX_MessageSave(void);
 /// Clear all messages in the message queue.
 void FLEX_MessageQueueClear(void);
+/// Returns the maximum number of message slots available in the internal
+/// message queue. This value represents the total capacity of the queue,
+/// independent of how many slots are currently free.
+/// \return maximum number of message slots available.
+int FLEX_MessageSlotsMax(void);
+/// Returns the status of messages in the message queue.
+/// Fills up to \p status_count entries in the \p status array.
+/// \param[in] Status pointer to an array of \p Flex_MessageStatus structs.
+/// \param[in] StatusCount maximum number of \p Flex_MessageStatus structs to fill.
+/// \return the number of entries written if succeeded and < 0 if failed.
+/// \retval -FLEX_ERROR_EINVAL: invalid input.
+int FLEX_MessageQueueStatus(FLEX_MessageStatus *Status, const int StatusCount);
+/// Deletes a message from the message queue based on its message ID.
+/// \return FLEX_SUCCESS (0) if succeeded and < 0 if failed.
+/// \retval -FLEX_ERROR_EINVAL: message ID was not found.
+int FLEX_MessageQueueDelete(const uint16_t MessageID);
 
 ///@}
 

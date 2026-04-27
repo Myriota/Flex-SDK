@@ -1,5 +1,28 @@
 # Changelog
 
+## Flex SDK Release v2.6.0
+
+**New Features**
+* Updates the `FLEX_MessageSchedule` API to return a message ID upon successful scheduling.
+* Adds the `FLEX_MessageSlotsMax` API to return the maximum number of messages that the message queue can contain
+* Adds the `FLEX_MessageQueueStatus` API to retrieve the status of all messages currently in the queue
+* Adds the `FLEX_MessageQueueDelete` API to remove a specific message from the queue by its message ID
+* Adds support for RSSI measurements through `FLEX_RSSIAvgCalcRun` to assist deployment derisking and debugging.
+
+**Improvements**
+
+* Renamed binary extensions to `.no_network_info` and `.with_network_info` to clarify which has network info embedded.
+* Improved DIO documentation clarifying that only one wakeup pin can be enabled at a time.
+* Fixed the `FLEX_DiagConfvalueNotifyHandler` not triggering after value changes.
+* Updated the documentation to clarify the impact on FlexAssist diagnostics refresh when the app is built with GNSS disabled.
+* Updates supported platforms to include Ubuntu 24.04
+* Updates supported platforms to include macOS 26 (Tahoe)
+
+**Other Changes**
+
+* Drops installation support for Ubuntu 20.04
+* Drops installation support for macOS 15 (Sequoia) and earlier versions
+
 ## Flex SDK Release v2.5.1
 
 * Fixes a bug from v2.4.0 that prevented the External Digital I/O Wakeup event from being triggered. This fix ensures that the event operates as intended, restoring the expected functionality.

@@ -18,7 +18,7 @@ FlexSense is a rugged, off-the-shelf hardware platform that enables **bi-directi
 ## Requirements
 
 ### Building Applications
-- Host: Ubuntu 22.04 (native), or [DevContainer](https://code.visualstudio.com/docs/devcontainers/containers) (Windows) from within [VSCode](https://code.visualstudio.com/), or [Github Codespaces](https://docs.github.com/en/codespaces/overview)
+- Host: Ubuntu 24.04 (native), or [DevContainer](https://code.visualstudio.com/docs/devcontainers/containers) (Windows) from within [VSCode](https://code.visualstudio.com/), or [Github Codespaces](https://docs.github.com/en/codespaces/overview)
 - Python ≥ 3.10
 - GNU ARM Toolchain (provided)
 - Meson ≥ 0.61.2,
@@ -32,7 +32,7 @@ FlexSense is a rugged, off-the-shelf hardware platform that enables **bi-directi
 > building process.
 
 Detailed setup instructions are outlined in the following sections:
-* [Ubuntu 22.04](#setting-up-ubuntu-2204)
+* [Ubuntu 24.04](#setting-up-ubuntu-2404)
 * [DevContainer on Windows](#setting-up-devcontainer-on-windows)
 * [Github Codespaces](#setting-up-github-codespaces)
 
@@ -48,7 +48,7 @@ Detailed setup instructions are outlined in the following sections:
 
 ## Build Environment Setup
 
-### Setting up Ubuntu 22.04
+### Setting up Ubuntu 24.04
 
 #### Install required packages
 ```shell
@@ -84,7 +84,7 @@ sudo ./scripts/install_arm_toolchain.sh
 ```
 > [!IMPORTANT]
 > You must update your `PATH` variable to include the toolchain. i.e.
-> Add `export PATH="${PATH}:/opt/gcc-arm-13_2_1/bin"` to your `~/.profile` or
+> Add `export PATH="/opt/gcc-arm-13_2_1/bin:${PATH}"` to your `~/.profile` or
 > wherever you configure your environment variables for your given
 > shell.
 
@@ -97,8 +97,7 @@ pip3 install -r requirements.txt
 ```
 
 > [!NOTE]
-> For simplicity, we install the Python packages globally, but you
-> can also use a Python virtual environment. See
+> For instructions on how to setup a Python virtual environment please see
 > [here](https://docs.python.org/3/tutorial/venv.html)
 > for details.
 
@@ -188,11 +187,16 @@ After the setup has been completed, a build is performed by running the commands
 ```shell
 meson compile -C build
 ```
+[!IMPORTANT]
+> After building the source, the following binaries will be generated in the `build/` directory:
 
-> [!IMPORTANT]
-> After building the source, the compiled user application will be available
-> under the `build/` directory as `user_application.bin`. You can also find
-> compiled versions of examples under `build/examples/`.
+#### 2.1. User Application
+`user_application.no_network_info.bin` – Production-ready firmware without network info.
+`user_application.with_network_info.bin` – Firmware with merged network information.
+
+#### 2.2. Examples
+Each example follows the same naming convention as the user application, e.g.:
+`analog.no_network_info.bin` and `analog.with_network_info.bin`.
 
 > [!NOTE]
 > You can find the source code of the examples in the `examples` directory.
@@ -210,7 +214,7 @@ Programming a FlexSense device requires the flashing of three separate images:
 
 BLE Firmware or `ble_firmware.bin` (Once per SDK version)
 System Image or `system_image.bin` (Once per SDK version)
-User Application or `user_application.bin`
+User Application or `user_application.with_network_info.bin`
 
 > [!IMPORTANT]
 > The System Image only needs to be flashed once during development or on the
@@ -225,7 +229,7 @@ There are multiple options for programming your FlexSense device.
 3. Using the FlexAssist Mobile Application that is available on [Android](https://play.google.com/store/apps/details?id=com.myriota.binzel&hl=en) and [iOS](https://apps.apple.com/us/app/flexassist/id6474694371?uo=2)
 
 > [!IMPORTANT]
-> If you are flashing your firmware through the FlexAssist Mobile application by selecting the "local file" option on your device, the *.nonetwork.bin file must be used.
+> If you are flashing your firmware through the FlexAssist Mobile application by selecting the "local file" option on your device, the *.no_network_info.bin file must be used.
 > Don't forget to update your Network info after programming your user application for faster deployment of your FlexSense.
 
 > [!NOTE]
@@ -247,7 +251,7 @@ is the project root. To program the System Image, run:
 To program the User Application:
 
 ```shell
-./scripts/updater.py -m ./build/user_application.bin
+./scripts/updater.py -m ./build/user_application.with_network_info.bin
 ```
 
 #### Programming on Windows
@@ -285,7 +289,7 @@ python .\scripts\updater.py -f .\subprojects\libflex\system_image\system_image-*
 To program the User Application, run:
 
 ```shell
-python .\scripts\updater.py -m .\build\user_application.bin
+python .\scripts\updater.py -m .\build\user_application.with_network_info.bin
 ```
 
 #### MacOS
@@ -319,7 +323,7 @@ To program the System Image:
 To program the User Application:
 
 ```shell
-./scripts/updater.py -m ./build/user_application.bin
+./scripts/updater.py -m ./build/user_application.with_network_info.bin
 ```
 
 
@@ -412,6 +416,23 @@ Open a terminal with the following configuration:
 ### 2. DeviceAssist
 1. Open DeviceAssist and connect to the FlexSense as described in the DeviceAssist User guide available from the **Tools** section of the [Myriota Support Site](https://support.myriota.com/).
 2. Boot the Device and view the debug information in the `Device Output` tab.
+
+## Diagnostics
+You can monitor both pre-built and user-defined diagnostics at any time with the FlexAssist mobile application.
+
+### Diagnostic Updates
+
+#### User-Defined Diagnostics:
+These are updated in real-time; any change written by the user application is reflected immediately within the app.
+
+### Pre-Built Diagnostics:
+These values are updated only when:
+
+1. A GNSS fix is acquired.
+2. The physical button is pressed.
+
+> [!IMPORTANT]
+> The FlexAssist mobile app must be manually refreshed whenever you wish to view the most current diagnostic information
 
 ## Troubleshooting
 | Issue | Suggestion |

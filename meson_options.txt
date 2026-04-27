@@ -11,3 +11,7 @@ option('cold_start', type : 'boolean', value : false,
         description: 'Build the merge applications binary with cold start network information',
         yield: true
 )
+option('rssi_calc_support', type : 'boolean', value : false,
+        description: 'Enable  support for calling `FLEX_RSSIAvgCalcRun` function. NOTE: This will disable BLE adv on start up.',
+        yield: true
+)

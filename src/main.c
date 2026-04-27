@@ -32,7 +32,13 @@ static time_t SendMessage(void) {
 
   /* POPULATE YOUR DATA HERE */
 
-  FLEX_MessageSchedule((void *)&message, sizeof(message));
+  const int message_id = FLEX_MessageSchedule((void *)&message, sizeof(message));
+  if (message_id < 0) {
+    printf("Failed to schedule message\n");
+  } else {
+    printf("Message scheduled\n");
+  }
+
   return (FLEX_TimeGet() + 24 * 3600 / MESSAGES_PER_DAY);
 }
 

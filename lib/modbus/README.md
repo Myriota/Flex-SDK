@@ -2,7 +2,7 @@
 
 A simple Modbus client library for Myriota edge devices. The library is
 intended to support Myriota edge devices (Master) communicating to Modbus
-senors devices (slaves) via a serial interface (RS484/RS232). The library
+sensors devices (slaves) via a serial interface (RS484/RS232). The library
 currently only supports RTU framing, however ASCII Framing maybe added in
 future releases.
 
