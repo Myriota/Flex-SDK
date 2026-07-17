@@ -11,7 +11,7 @@ flex_options_c = configure_file(
     'skip_gnss' : get_option('skip_gnss').to_string(),
     'disable_ble_adv' : get_option('disable_ble_adv').to_string(),
     'rssi_calc_support' : get_option('rssi_calc_support').to_string(),
-    'flex_sdk_version' : '2.6.0',
+    'flex_sdk_version' : '2.6.1',
   },
 )
 

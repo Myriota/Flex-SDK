@@ -1,5 +1,11 @@
 # Changelog
 
+## Flex SDK Release v2.6.1
+
+**Fixes**
+* Fixes an issue in the Modbus example where a full read buffer was incorrectly treated as an error instead of a successful completion, causing the operation to wait until hitting a timeout.
+* Updates the Modbus library parser to safely return -MODBUS_ERROR_MALFORMED_RESPONSE instead of crashing (asserting) if a received packet size is too short.
+
 ## Flex SDK Release v2.6.0
 
 **New Features**

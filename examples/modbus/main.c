@@ -69,15 +69,14 @@ static ssize_t serial_read(void *const ctx, uint8_t *const buffer, const size_t 
   const uint32_t end_ticks = FLEX_TickGet() + serial->rx_timeout_ticks;
   while (FLEX_TickGet() <= end_ticks) {
     if (curr >= end) {
-      return -1;
+      break;
     }
 
     int num_bytes = FLEX_SerialRead(curr, 1);
     if (num_bytes < 0) {
       return -1;
-    }
-    if (num_bytes == 1) {
-      ++curr;
+    } else if (num_bytes == 1) {
+      curr += 1;
     }
   }
 

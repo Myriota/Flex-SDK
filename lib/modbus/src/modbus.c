@@ -244,7 +244,10 @@ static int protocol_data_unit_parser(const struct application_data_uint *const a
   const enum modbus_function_code function_code, struct protocol_data_unit_parser *const parser) {
   MODBUS_ASSERT(adu != NULL);
   MODBUS_ASSERT(parser != NULL);
-  MODBUS_ASSERT(adu->size >= MODBUS_ADU_MIN_SIZE);
+
+  if (adu->size < MODBUS_ADU_MIN_SIZE) {
+    return -MODBUS_ERROR_MALFORMED_RESPONSE;
+  }
 
   // Application Data Unit (ADU)/(Protocol Data Unit (PDU) Packing Diagram
   // | 0     | Slave Address |
